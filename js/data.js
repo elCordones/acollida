@@ -2295,6 +2295,204 @@ const ACOLLIDA_DATA = {
       "zh": "重录 🔄",
       "ro": "Repetă 🔄",
       "ur": "دوبارہ 🔄"
+    },
+    "globalChallengeBtn": {
+      "ca": "Repte Global",
+      "es": "Reto Global",
+      "fr": "Défi Global",
+      "en": "Global Challenge",
+      "ar": "التحدي الشامل",
+      "uk": "Глобальний виклик",
+      "zh": "综合挑战",
+      "ro": "Provocare Globală",
+      "ur": "عالمی چیلنج"
+    },
+    "globalChallengeTitle": {
+      "ca": "Repte Global · Tots els temes",
+      "es": "Reto Global · Todos los temas",
+      "fr": "Défi Global · Tous les thèmes",
+      "en": "Global Challenge · All topics",
+      "ar": "التحدي الشامل · جميع المواضيع",
+      "uk": "Глобальний виклик · Усі теми",
+      "zh": "综合挑战 · 所有主题",
+      "ro": "Provocare Globală · Toate temele",
+      "ur": "عالمی چیلنج · تمام موضوعات"
+    },
+    "globalChallengeSubtitle": {
+      "ca": "Repàs combinat de tots els conceptes",
+      "es": "Repaso combinado de todos los conceptos",
+      "fr": "Révision combinée de tous les concepts",
+      "en": "Mixed review of all concepts",
+      "ar": "مراجعة شاملة لجميع المفاهيم",
+      "uk": "Комбіноване повторення всіх слів",
+      "zh": "所有词汇综合复习",
+      "ro": "Recapitulare combinată a tuturor conceptelor",
+      "ur": "تمام الفاظ کی مشترکہ دہرائی"
+    },
+    "levelLabel": {
+      "ca": "Nivell:",
+      "es": "Nivel:",
+      "fr": "Niveau :",
+      "en": "Level:",
+      "ar": "المستوى:",
+      "uk": "Рівень:",
+      "zh": "难度：",
+      "ro": "Nivel:",
+      "ur": "سطح:"
+    },
+    "level1Btn": {
+      "ca": "Nivell 1 · Paraules",
+      "es": "Nivel 1 · Palabras",
+      "fr": "Niveau 1 · Mots",
+      "en": "Level 1 · Words",
+      "ar": "المستوى 1 · كلمات",
+      "uk": "Рівень 1 · Слова",
+      "zh": "1级 · 单词",
+      "ro": "Nivel 1 · Cuvinte",
+      "ur": "سطح 1 · الفاظ"
+    },
+    "level2Btn": {
+      "ca": "Nivell 2 · Frases i Lectura",
+      "es": "Nivel 2 · Frases y Lectura",
+      "fr": "Niveau 2 · Phrases et Lecture",
+      "en": "Level 2 · Sentences & Reading",
+      "ar": "المستوى 2 · جمل وقراءة",
+      "uk": "Рівень 2 · Речення і читання",
+      "zh": "2级 · 句子与阅读",
+      "ro": "Nivel 2 · Propoziții și Citire",
+      "ur": "سطح 2 · جملے اور مطالعہ"
+    },
+    "challengeListenL2Instr": {
+      "ca": "Escolta la frase sencera i selecciona el concepte corresponent:",
+      "es": "Escucha la frase completa y selecciona el concepto correspondiente:",
+      "fr": "Écoute la phrase complète et choisis l'image correspondante :",
+      "en": "Listen to the full sentence and choose the matching concept:",
+      "ar": "استمع إلى الجملة الكاملة واختر المفهوم المطابق:",
+      "uk": "Прослухай усе речення та вибери відповідне поняття:",
+      "zh": "听完整句子并选择对应的图片：",
+      "ro": "Ascultă propoziția completă și selectează imaginea potrivită:",
+      "ur": "پورا جملہ سنیں اور متعلقہ تصویر منتخب کریں:"
+    },
+    "clickToListen": {
+      "ca": "(Fes clic per escoltar)",
+      "es": "(Haz clic para escuchar)",
+      "fr": "(Clique pour écouter)",
+      "en": "(Click to listen)",
+      "ar": "(اضغط للاستماع)",
+      "uk": "(Натисни, щоб прослухати)",
+      "zh": "（点击收听）",
+      "ro": "(Apasă pentru a asculta)",
+      "ur": "(سننے کے لیے کلک کریں)"
+    },
+    "clickToListenPhrase": {
+      "ca": "(Fes clic per escoltar la frase)",
+      "es": "(Haz clic para escuchar la frase)",
+      "fr": "(Clique pour écouter la phrase)",
+      "en": "(Click to listen to the sentence)",
+      "ar": "(اضغط للاستماع إلى الجملة)",
+      "uk": "(Натисни, щоб прослухати речення)",
+      "zh": "（点击收听句子）",
+      "ro": "(Apasă pentru a asculta propoziția)",
+      "ur": "(جملہ سننے کے لیے کلک کریں)"
+    },
+    "challengeSentenceOrderTitle": {
+      "ca": "Ordena la frase",
+      "es": "Ordena la frase",
+      "fr": "Ordonne la phrase",
+      "en": "Order the sentence",
+      "ar": "رتّب الجملة",
+      "uk": "Склади речення",
+      "zh": "排列句子",
+      "ro": "Ordonează propoziția",
+      "ur": "جملہ ترتیب دیں"
+    },
+    "challengeSentenceOrderInstr": {
+      "ca": "Escolta la frase model i col·loca les paraules en l'ordre correcte:",
+      "es": "Escucha la frase modelo y coloca las palabras en el orden correcto:",
+      "fr": "Écoute la phrase modèle et place les mots dans le bon ordre :",
+      "en": "Listen to the model sentence and put the words in the right order:",
+      "ar": "استمع إلى الجملة النموذجية وضع الكلمات في الترتيب الصحيح:",
+      "uk": "Прослухай речення-зразок і розстав слова в правильному порядку:",
+      "zh": "听示范句子，按正确顺序排列单词：",
+      "ro": "Ascultă propoziția model și așază cuvintele în ordinea corectă:",
+      "ur": "نمونہ جملہ سنیں اور الفاظ کو درست ترتیب میں رکھیں:"
+    },
+    "sentencePlaceholder": {
+      "ca": "Clica les paraules de sota en ordre per formar la frase...",
+      "es": "Haz clic en las palabras de abajo en orden para formar la frase...",
+      "fr": "Clique sur les mots ci-dessous dans l'ordre pour former la phrase...",
+      "en": "Click the words below in order to build the sentence...",
+      "ar": "اضغط على الكلمات أدناه بالترتيب لتكوين الجملة...",
+      "uk": "Натискай слова нижче по порядку, щоб скласти речення...",
+      "zh": "按顺序点击下方的单词以组成句子...",
+      "ro": "Apasă pe cuvintele de mai jos în ordine pentru a forma propoziția...",
+      "ur": "جملہ بنانے کے لیے نیچے دیے گئے الفاظ پر ترتیب سے کلک کریں:"
+    },
+    "sentenceClearBtn": {
+      "ca": "Neteja",
+      "es": "Limpiar",
+      "fr": "Effacer",
+      "en": "Clear",
+      "ar": "مسح",
+      "uk": "Очистити",
+      "zh": "清除",
+      "ro": "Șterge",
+      "ur": "صاف کریں"
+    },
+    "sentenceAnotherBtn": {
+      "ca": "Altra frase",
+      "es": "Otra frase",
+      "fr": "Autre phrase",
+      "en": "Another sentence",
+      "ar": "جملة أخرى",
+      "uk": "Інше речення",
+      "zh": "换一句",
+      "ro": "Altă propoziție",
+      "ur": "دوسرا جملہ"
+    },
+    "sentenceNextBtn": {
+      "ca": "Següent frase ➡️",
+      "es": "Siguiente frase ➡️",
+      "fr": "Phrase suivante ➡️",
+      "en": "Next sentence ➡️",
+      "ar": "الجملة التالية ➡️",
+      "uk": "Наступне речення ➡️",
+      "zh": "下一句 ➡️",
+      "ro": "Propoziția următoare ➡️",
+      "ur": "اگلا جملہ ➡️"
+    },
+    "sentenceScoreLabel": {
+      "ca": "Frases completades:",
+      "es": "Frases completadas:",
+      "fr": "Phrases complétées :",
+      "en": "Completed sentences:",
+      "ar": "الجمل المكتملة:",
+      "uk": "Складені речення:",
+      "zh": "已完成句子：",
+      "ro": "Propoziții completate:",
+      "ur": "مکمل جملے:"
+    },
+    "sentenceSuccessFeedback": {
+      "ca": "Molt bé! Has construït la frase correctament:",
+      "es": "¡Muy bien! Has construido la frase correctamente:",
+      "fr": "Très bien ! Tu as bien construit la phrase :",
+      "en": "Well done! You built the sentence correctly:",
+      "ar": "أحسنت! لقد كوّنت الجملة بشكل صحيح:",
+      "uk": "Чудово! Ти правильно склав речення:",
+      "zh": "太棒了！你正确组成了句子：",
+      "ro": "Foarte bine! Ai construit propoziția corect:",
+      "ur": "شاباش! آپ نے جملہ درست بنایا ہے:"
+    },
+    "sentenceRetryFeedback": {
+      "ca": "Gairebé! Revisa l'ordre de les paraules o escolta la frase un altre cop.",
+      "es": "¡Casi! Revisa el orden de las palabras o escucha la frase de nuevo.",
+      "fr": "Presque ! Vérifie l'ordre des mots ou réécoute la phrase.",
+      "en": "Almost! Check the word order or listen to the sentence again.",
+      "ar": "قريباً جداً! راجع ترتيب الكلمات أو استمع إلى الجملة مرة أخرى.",
+      "uk": "Майже! Перевір порядок слів або прослухай речення ще раз.",
+      "zh": "差一点！请检查词序或再听一遍句子。",
+      "ro": "Aproape! Verifică ordinea cuvintelor sau ascultă din nou propoziția.",
+      "ur": "تقریباً درست! الفاظ کی ترتیب دیکھیں یا جملہ دوبارہ سنیں۔"
     }
   }
 };

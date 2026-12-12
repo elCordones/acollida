@@ -21,9 +21,16 @@
 
 ---
 
-## 2. Estat Actual i Punt de Control (Darrera sessió: 2026-09-29)
-- **Estat general**: Totalment funcional, auditat i optimitzat (Versió 2.7: Laboratori de Veu «Escolta't i Repeteix» per a autoavaluació fonètica DUA, arquitectura de modals lliure de desbordaments, 8 llengües pont i quadern multialumne persistent).
+## 2. Estat Actual i Punt de Control (Darrera sessió: 2026-12-12)
+- **Estat general**: Totalment funcional, auditat i optimitzat (Versió 2.8: Nivells progressius als reptes, minijoc «Ordena la frase», Repte Global, sistema modular de paquets de dades i historial de versions amb comprovació d'actualitzacions PWA).
 - **Funcionalitats completades**:
+  - [x] **Escalabilitat, Nivells Progressius i Gestor d'Actualitzacions (v2.8)**:
+    - [x] Sistema modular de paquets de dades (`js/data-packs.js` amb `registerAcollidaPack`) i `getAllCategories()` / `getAllVocabulary()` a `js/app.js` per afegir futurs blocs temàtics en fitxers separats sense tocar el nucli.
+    - [x] Selector de dificultat als reptes: **Nivell 1 (Paraules)** i **Nivell 2 (Frases i Lectura)** (escolta d'oracions model completes i pràctica sense llengua pont).
+    - [x] Nou 4t minijoc **«🧩 Ordena la frase»** per treballar l'estructura sintàctica a partir de les `frase_model`.
+    - [x] Nou mode **«🌟 Repte Global»** per practicar totes les categories barrejades (incloent Memory de 6 parelles i Intrús multicategoria).
+    - [x] Historial de versions (`js/changelog.js`) accessible des del peu de pàgina (`v2.8 · Novetats 📜`) amb comprovació en línia (`version.json` Network-Only) i actualització directa de la PWA (`SKIP_WAITING` + neteja de cau).
+    - [x] Actualització de Service Worker a `acollida-cache-v2.8` i cache-busting a `index.html` (`?v=2.8`).
   - [x] **Laboratori de Veu «Escolta't i Repeteix» per a l'autoavaluació fonètica (DUA) (v2.7)**:
     - [x] Motor d'àudio autònom `VoiceLab` integrat a `js/audio.js` basat en `MediaRecorder API` i `navigator.mediaDevices.getUserMedia`.
     - [x] Detecció dinàmica i resilient de formats MIME i còdecs: selecció intel·ligent d'`audio/webm;codecs=opus` (Chromebooks, Chrome, Android, Firefox) o fallback natiu a `audio/mp4` / `audio/aac` per a Safari i iPadOS/iOS.
@@ -131,9 +138,10 @@
   - [x] Disseny responsive revisat i optimitzat per a tauletes d'aula i telèfons intel·ligents (touch targets >= 48px, graelles adaptatives i impressió forçada en blanc/negre).
   - [x] Auditoria i correcció integral de contrastos (WCAG AAA).
 - **Punt exacte on ens hem quedat**:
-  - Aplicació consolidada a la versió 2.7: paquet complet de 5 propostes de millora integralment implementat (Fitxes d'Aula imprimibles, Laboratori de Veu «Escolta't i Repeteix», Quadern de Seguiment Multialumne, Minijoc «Troba l'intrús» amb Confeti, i Guia Docent Metodològica/SLS, més l'ampliació a 8 llengües pont i la refactorització ergonòmica de modals).
+  - Aplicació consolidada a la versió 2.8: implementat el sistema modular de paquets (`js/data-packs.js`), Nivell 2 (Frases i Lectura), minijoc «Ordena la frase», Repte Global i modal d'historial amb comprovació/actualització PWA (`version.json` + `js/changelog.js`). Polides també les 18 cadenes de traducció a les 9 llengües (incloent RTL) i el contenidor `.worksheet-scroll-area` perquè el full blanc de la Fitxa de Treball cobreixi totes les activitats sense tallar-se.
+  - **Auditoria d'adaptació territorial i resposta enviada (2026-12-12):** S'ha auditat el codi per separar la capa legislativa/institucional i les formes lingüístiques (Catalunya vs. País Valencià) arran d'una consulta de l'IES de Benicarló. Correu de resposta enviat; **en espera de resposta** per decidir si s'integra un selector de perfil territorial (`cat` / `val`) i adaptació a Secundària (ESO) dins el repositori principal.
 - **Decisions tècniques i incidències conegudes**:
-  - El Service Worker empra la versió `acollida-cache-v2.7` i `index.html` té cache-busting `?v=2.7` per a tots els fitxers de l'App Shell.
+  - El Service Worker empra la versió `acollida-cache-v2.8` i `index.html` té cache-busting `?v=2.8` per a tots els fitxers de l'App Shell (`version.json` es serveix sempre en Network-Only).
   - El Laboratori de Veu utilitza exclusivament memòria RAM volàtil (`Blob` + `URL.createObjectURL`) amb neteja explícita de pistes (`track.stop()`) i revocació d'objectes URL per màxima privacitat escolar (DUA / RGPD) i zero impacte en bateria o dades.
   - Compatibilitat multiplataforma auditada: suport automàtic de WebM/Opus per a Chrome/Android/Chromebooks i MP4/AAC per a Safari/iOS/iPadOS.
   - El patró de modal amb `align-items: flex-start`, `margin: auto` i fills `flex-shrink: 0` resol el comportament intrínsec de centrat vertical de flexbox que empenyia el contingut a coordenades negatives inaccessibles a la pantalla del navegador.
@@ -149,5 +157,7 @@
   - [x] Proposta 4: Nou Minijoc «Troba l'intrús» (🕵️‍♂️) i Confeti Canvas (v2.3)
   - [x] Proposta 5: Ampliació a Romanès (🇷🇴) i Urdú (🇵🇰) i Guia Docent Metodològica Completa (v2.5 & v2.4)
 - **Millores futures i backlog**:
+  - [ ] Parametrització de perfils territorials (`Catalunya` / `Comunitat Valenciana` / `Genèric de centre`) per a capçaleres, informes i guia docent (pendent de resposta de l'IES de Benicarló).
   - [ ] Mode d'impressió de diplomes en colors suaus per a final de trimestre.
   - [ ] Reconeixement ràpid 1 de 3 (associació de so i 3 opcions gràfiques contrarellotge relaxat).
+  - [ ] Ampliació de recorregut a mitjà termini: nivells progressius (BICS inicial → frases funcionals → pre-CALP), nous reptes de producció/comprensió (ordenar frases, escolta d'oracions) i paquets temàtics addicionals.

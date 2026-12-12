@@ -1578,6 +1578,211 @@ body {
   text-decoration: underline;
 }
 
+.version-badge-btn {
+  background: transparent;
+  border: 1px solid var(--border-color);
+  border-radius: 999px;
+  padding: 0.12rem 0.55rem;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--footer-link);
+  cursor: pointer;
+  margin-left: 0.25rem;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.version-badge-btn:hover {
+  background: var(--card-subtle-bg);
+  border-color: var(--primary-color);
+}
+
+/* --- SELECTOR DE NIVELL ALS REPTES --- */
+.practice-level-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0.9rem;
+}
+
+.practice-level-bar .level-label {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.level-pill {
+  border: 1.5px solid var(--border-color);
+  background: var(--card-bg);
+  color: var(--text-main);
+  border-radius: 999px;
+  padding: 0.35rem 0.9rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.level-pill:hover {
+  border-color: var(--primary-color);
+}
+
+.level-pill.active {
+  background: var(--primary-color);
+  border-color: var(--primary-color);
+  color: #ffffff;
+}
+
+/* --- MINIJOC ORDENA LA FRASE --- */
+.sentence-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.sentence-prompt-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+}
+
+.sentence-word-icon {
+  font-size: 3rem;
+  line-height: 1;
+}
+
+.sentence-bridge-hint {
+  margin: 0;
+  font-size: 0.95rem;
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+.sentence-tray {
+  width: 100%;
+  min-height: 58px;
+  padding: 0.75rem;
+  border-radius: var(--radius-md);
+  border: 2px dashed var(--border-color);
+  background: var(--card-subtle-bg);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.sentence-placeholder {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.sentence-pool {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.55rem;
+}
+
+.sentence-chip {
+  border: 1.5px solid var(--border-color);
+  background: var(--card-bg);
+  color: var(--text-main);
+  border-radius: var(--radius-sm, 8px);
+  padding: 0.5rem 0.9rem;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+}
+
+.sentence-chip:hover:not(:disabled) {
+  border-color: var(--primary-color);
+  transform: translateY(-1px);
+}
+
+.sentence-chip.built {
+  background: var(--primary-light, #e0f2fe);
+  border-color: var(--primary-color);
+  color: var(--text-heading);
+}
+
+.sentence-chip.used {
+  opacity: 0.35;
+  cursor: default;
+}
+
+/* --- MODAL HISTORIAL DE VERSIONS I ACTUALITZACIONS --- */
+.update-check-box {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.9rem;
+  padding: 0.9rem 1rem;
+  border-radius: var(--radius-md);
+  background: var(--card-subtle-bg);
+  border: 1px solid var(--border-color);
+  margin-bottom: 1rem;
+}
+
+.changelog-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.changelog-entry {
+  padding: 0.85rem 1rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-color);
+  background: var(--card-bg);
+}
+
+.changelog-entry.latest {
+  border-left: 4px solid var(--primary-color);
+}
+
+.changelog-entry-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.45rem;
+}
+
+.changelog-ver-pill {
+  background: var(--primary-color);
+  color: #ffffff;
+  font-size: 0.78rem;
+  font-weight: 800;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+}
+
+.changelog-entry-title {
+  color: var(--text-heading);
+  font-size: 0.96rem;
+}
+
+.changelog-date {
+  margin-left: auto;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.changelog-highlights {
+  margin: 0;
+  padding-left: 1.2rem;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: var(--text-main);
+}
+
 /* --- ACCESSIBILITAT FOCUS-VISIBLE (WCAG) --- */
 button:focus-visible,
 input:focus-visible,
@@ -1882,6 +2087,17 @@ a:focus-visible,
 }
 
 /* Full de treball A4 (Simulació fidel a pantalla i paper) */
+.worksheet-scroll-area {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  display: block;
+  background: var(--card-subtle-bg);
+  padding: 1rem;
+  border-radius: var(--radius-md);
+  box-sizing: border-box;
+}
+
 .worksheet-paper {
   background: #ffffff !important;
   color: #0f172a !important;
@@ -1893,6 +2109,7 @@ a:focus-visible,
   margin: 0 auto;
   max-width: 820px;
   width: 100%;
+  height: auto;
   box-sizing: border-box;
 }
 
@@ -2240,6 +2457,16 @@ a:focus-visible,
     max-width: 100% !important;
     background: white !important;
     color: black !important;
+  }
+  .modal-dialog-flex,
+  .worksheet-scroll-area {
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+    padding: 0 !important;
+    background: white !important;
+    border: none !important;
+    display: block !important;
   }
   .modal-actions,
   .modal-header-pinned,

@@ -11,7 +11,9 @@ const App = {
     guideTab: "pedagogia",
     currentCategory: null,
     currentMode: "discover", // discover | practice
-    practiceType: "listen", // listen | memory | intruder
+    practiceType: "listen", // listen | memory | intruder | sentence
+    practiceLevel: 1, // 1 = Paraules (Inicial) | 2 = Frases i Lectura (Avançat)
+    sentenceGame: null,
     startTime: null,
     discoveredWords: new Set(),
     quizAnswers: [],
@@ -67,12 +69,25 @@ const App = {
     }
   },
 
+  getAllCategories() {
+    const extraCats = (window.ACOLLIDA_PACKS && Array.isArray(window.ACOLLIDA_PACKS.categories))
+      ? window.ACOLLIDA_PACKS.categories
+      : [];
+    return [...ACOLLIDA_DATA.categories, ...extraCats];
+  },
+
   getAllVocabulary() {
+    const extraVocab = (window.ACOLLIDA_PACKS && Array.isArray(window.ACOLLIDA_PACKS.vocabulary))
+      ? window.ACOLLIDA_PACKS.vocabulary
+      : [];
     const custom = Array.isArray(this.state.customVocabulary) ? this.state.customVocabulary : [];
-    return [...ACOLLIDA_DATA.vocabulary, ...custom];
+    return [...ACOLLIDA_DATA.vocabulary, ...extraVocab, ...custom];
   },
 
   getCategoryWords(catId) {
+    if (catId === "__global__") {
+      return this.getAllVocabulary();
+    }
     return this.getAllVocabulary().filter(v => v.categoria === catId);
   },
 
@@ -314,7 +329,7 @@ const App = {
     const lang = this.state.bridgeLang;
     const isArabic = lang === "ar" || lang === "ur";
 
-    let cardsHtml = ACOLLIDA_DATA.categories.map(cat => {
+    let cardsHtml = this.getAllCategories().map(cat => {
       const titleBridge = cat.titol[lang] || cat.titol.es;
       const descBridge = cat.descripcio[lang] || cat.descripcio.es;
 
@@ -342,6 +357,9 @@ const App = {
           <p style="color: var(--text-muted);">Tria un tema per començar a descobrir vocabulari i practicar:</p>
         </div>
         <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+          <button class="btn-primary ${isArabic ? 'arabic-text' : ''}" onclick="App.openGlobalChallenge()" title="Practicar totes les categories barrejades">
+            🌟 ${ACOLLIDA_DATA.ui.globalChallengeBtn[lang] || "Repte Global"}
+          </button>
           <button class="btn-secondary" onclick="App.showTeacherPanel()" title="Espai docent: gestionar vocabulari propi de l'escola">
             🏫 Espai Docent
           </button>
@@ -360,7 +378,26 @@ const App = {
   openCategory(catId) {
     if (typeof VoiceLab !== "undefined") VoiceLab.clearAll();
     this.state.currentCategory = catId;
+    this.state.sentenceGame = null;
     this.initMemoryGame();
+    this.renderCategoryContent();
+  },
+
+  openGlobalChallenge() {
+    if (typeof VoiceLab !== "undefined") VoiceLab.clearAll();
+    this.state.currentCategory = "__global__";
+    this.state.currentMode = "practice";
+    this.state.intruderGame = null;
+    this.state.sentenceGame = null;
+    this.initMemoryGame();
+    this.renderCategoryContent();
+  },
+
+  setPracticeLevel(level) {
+    this.state.practiceLevel = level === 2 ? 2 : 1;
+    if (this.state.practiceType === 'sentence') {
+      this.initSentenceGame();
+    }
     this.renderCategoryContent();
   },
 
@@ -370,6 +407,8 @@ const App = {
       this.initMemoryGame();
     } else if (type === 'intruder') {
       this.initIntruderGame();
+    } else if (type === 'sentence') {
+      this.initSentenceGame();
     }
     this.renderCategoryContent();
   },
@@ -380,12 +419,19 @@ const App = {
   },
 
   renderCategoryContent() {
-    const cat = ACOLLIDA_DATA.categories.find(c => c.id === this.state.currentCategory);
+    const isGlobal = this.state.currentCategory === "__global__";
+    const lang = this.state.bridgeLang;
+    const isArabic = lang === "ar" || lang === "ur";
+    const cat = isGlobal
+      ? {
+          id: "__global__",
+          icon: "🌟",
+          titol: { ca: ACOLLIDA_DATA.ui.globalChallengeTitle[lang] || "Repte Global · Tots els temes" }
+        }
+      : this.getAllCategories().find(c => c.id === this.state.currentCategory);
     if (!cat) return;
 
     const mainWrapper = document.getElementById("main-wrapper");
-    const lang = this.state.bridgeLang;
-    const isArabic = lang === "ar" || lang === "ur";
     const words = this.getCategoryWords(cat.id);
 
     mainWrapper.innerHTML = `
@@ -395,38 +441,46 @@ const App = {
         </button>
 
         <div style="text-align: center;">
-          <h2 style="font-size: 1.35rem; color: var(--text-main);">
+          <h2 style="font-size: 1.35rem; color: var(--text-main);" class="${isGlobal && isArabic ? 'arabic-text' : ''}">
             ${cat.icon} ${cat.titol.ca}
           </h2>
-          <span style="font-size: 0.95rem; color: var(--text-muted);" class="${isArabic ? 'arabic-text' : ''}">
-            ${cat.titol[lang] || ''}
-          </span>
+          ${!isGlobal ? `
+            <span style="font-size: 0.95rem; color: var(--text-muted);" class="${isArabic ? 'arabic-text' : ''}">
+              ${cat.titol[lang] || ''}
+            </span>
+          ` : `
+            <span style="font-size: 0.9rem; color: var(--text-muted);" class="${isArabic ? 'arabic-text' : ''}">
+              ${ACOLLIDA_DATA.ui.globalChallengeSubtitle[lang] || "Repàs combinat de tots els conceptes"} (${words.length})
+            </span>
+          `}
         </div>
 
-        <div style="display: flex; gap: 0.6rem; align-items: center; flex-wrap: wrap;">
-          <button class="btn-secondary" onclick="App.showFlashcardsModal()" title="Imprimir targetes de vocabulari d'aquest tema">
-            🖨️ Targetes
-          </button>
-          <button class="btn-secondary" onclick="App.showWorksheetModal()" title="Generar fitxes d'activitats de treball en paper d'aquest tema">
-            📝 Fitxa de treball
-          </button>
-          <div class="tabs-container">
-            <button 
-              class="tab-btn ${this.state.currentMode === 'discover' ? 'active' : ''}" 
-              onclick="App.setMode('discover')">
-              ${ACOLLIDA_DATA.ui.modeDiscover[lang] || "Descobreix 🎧"}
+        ${!isGlobal ? `
+          <div style="display: flex; gap: 0.6rem; align-items: center; flex-wrap: wrap;">
+            <button class="btn-secondary" onclick="App.showFlashcardsModal()" title="Imprimir targetes de vocabulari d'aquest tema">
+              🖨️ Targetes
             </button>
-            <button 
-              class="tab-btn ${this.state.currentMode === 'practice' ? 'active' : ''}" 
-              onclick="App.setMode('practice')">
-              ${ACOLLIDA_DATA.ui.modePractice[lang] || "Reptes 🎯"}
+            <button class="btn-secondary" onclick="App.showWorksheetModal()" title="Generar fitxes d'activitats de treball en paper d'aquest tema">
+              📝 Fitxa de treball
             </button>
+            <div class="tabs-container">
+              <button 
+                class="tab-btn ${this.state.currentMode === 'discover' ? 'active' : ''}" 
+                onclick="App.setMode('discover')">
+                ${ACOLLIDA_DATA.ui.modeDiscover[lang] || "Descobreix 🎧"}
+              </button>
+              <button 
+                class="tab-btn ${this.state.currentMode === 'practice' ? 'active' : ''}" 
+                onclick="App.setMode('practice')">
+                ${ACOLLIDA_DATA.ui.modePractice[lang] || "Reptes 🎯"}
+              </button>
+            </div>
           </div>
-        </div>
+        ` : '<div></div>'}
       </div>
 
       <div id="mode-content-container">
-        ${this.state.currentMode === 'discover' ? this.renderDiscoverCards(words) : this.renderPracticeArea(words)}
+        ${(isGlobal || this.state.currentMode === 'practice') ? this.renderPracticeArea(words) : this.renderDiscoverCards(words)}
       </div>
     `;
   },
@@ -710,35 +764,71 @@ const App = {
   // --- MODE PRÀCTICA / REPTES AUTOAVALUATIUS ---
   renderPracticeArea(words) {
     const lang = this.state.bridgeLang;
+    const isArabic = lang === "ar" || lang === "ur";
     const type = this.state.practiceType || "listen";
+    const level = this.state.practiceLevel || 1;
+
+    let gameHtml = "";
+    if (type === 'listen') {
+      gameHtml = this.renderListenChallenge(words);
+    } else if (type === 'memory') {
+      gameHtml = this.renderMemoryGame(words);
+    } else if (type === 'intruder') {
+      gameHtml = this.renderIntruderGame(words);
+    } else {
+      gameHtml = this.renderSentenceGame(words);
+    }
 
     return `
       <div class="practice-container">
+        <div class="practice-level-bar" role="group" aria-label="Nivell de dificultat">
+          <span class="level-label ${isArabic ? 'arabic-text' : ''}">${ACOLLIDA_DATA.ui.levelLabel[lang] || "Nivell:"}</span>
+          <button 
+            class="level-pill ${level === 1 ? 'active' : ''} ${isArabic ? 'arabic-text' : ''}" 
+            onclick="App.setPracticeLevel(1)"
+            title="Mode inicial amb paraules soltes i suport de llengua pont">
+            🌱 ${ACOLLIDA_DATA.ui.level1Btn[lang] || "Nivell 1 · Paraules"}
+          </button>
+          <button 
+            class="level-pill ${level === 2 ? 'active' : ''} ${isArabic ? 'arabic-text' : ''}" 
+            onclick="App.setPracticeLevel(2)"
+            title="Mode avançat amb frases completes i lectura sense traducció pont">
+            🚀 ${ACOLLIDA_DATA.ui.level2Btn[lang] || "Nivell 2 · Frases i Lectura"}
+          </button>
+        </div>
+
         <div class="practice-subnav" role="tablist" aria-label="Tipus de repte">
           <button 
-            class="subnav-btn ${type === 'listen' ? 'active' : ''}" 
+            class="subnav-btn ${type === 'listen' ? 'active' : ''} ${isArabic ? 'arabic-text' : ''}" 
             onclick="App.setPracticeType('listen')"
             role="tab"
             aria-selected="${type === 'listen'}">
             🎧 ${ACOLLIDA_DATA.ui.challengeListenTitle[lang] || "Repte auditiu"}
           </button>
           <button 
-            class="subnav-btn ${type === 'memory' ? 'active' : ''}" 
+            class="subnav-btn ${type === 'memory' ? 'active' : ''} ${isArabic ? 'arabic-text' : ''}" 
             onclick="App.setPracticeType('memory')"
             role="tab"
             aria-selected="${type === 'memory'}">
             🃏 ${ACOLLIDA_DATA.ui.challengeMemoryTitle[lang] || "Joc de parelles (Memory)"}
           </button>
           <button 
-            class="subnav-btn ${type === 'intruder' ? 'active' : ''}" 
+            class="subnav-btn ${type === 'intruder' ? 'active' : ''} ${isArabic ? 'arabic-text' : ''}" 
             onclick="App.setPracticeType('intruder')"
             role="tab"
             aria-selected="${type === 'intruder'}">
             🕵️‍♂️ ${ACOLLIDA_DATA.ui.challengeIntruderTitle[lang] || "Troba l'intrús"}
           </button>
+          <button 
+            class="subnav-btn ${type === 'sentence' ? 'active' : ''} ${isArabic ? 'arabic-text' : ''}" 
+            onclick="App.setPracticeType('sentence')"
+            role="tab"
+            aria-selected="${type === 'sentence'}">
+            🧩 ${ACOLLIDA_DATA.ui.challengeSentenceOrderTitle[lang] || "Ordena la frase"}
+          </button>
         </div>
 
-        ${type === 'listen' ? this.renderListenChallenge(words) : (type === 'memory' ? this.renderMemoryGame(words) : this.renderIntruderGame(words))}
+        ${gameHtml}
       </div>
     `;
   },
@@ -747,9 +837,16 @@ const App = {
   renderListenChallenge(words) {
     const lang = this.state.bridgeLang;
     const isArabic = lang === "ar" || lang === "ur";
+    const level = this.state.practiceLevel || 1;
+
+    // En Nivell 2 prioritzem paraules que tinguin frase_model.ca
+    const pool = (level === 2)
+      ? words.filter(w => w.frase_model && w.frase_model.ca)
+      : words;
+    const activePool = pool.length ? pool : words;
 
     // Triem una paraula aleatòria com a repte
-    const targetWord = words[Math.floor(Math.random() * words.length)];
+    const targetWord = activePool[Math.floor(Math.random() * activePool.length)];
 
     // Triem 3 distractors
     const otherWords = words.filter(w => w.id !== targetWord.id);
@@ -762,19 +859,29 @@ const App = {
       answered: false
     };
 
+    const instrText = level === 2
+      ? (ACOLLIDA_DATA.ui.challengeListenL2Instr[lang] || "Escolta la frase sencera i selecciona el concepte corresponent:")
+      : (ACOLLIDA_DATA.ui.challengeListenInstr[lang] || "Clica l'altaveu i selecciona la imatge corresponent:");
+
+    const listenHint = level === 2
+      ? (ACOLLIDA_DATA.ui.clickToListenPhrase[lang] || "(Fes clic per escoltar la frase)")
+      : (ACOLLIDA_DATA.ui.clickToListen[lang] || "(Fes clic per escoltar)");
+
     return `
       <div class="practice-header">
-        <h3>🎯 ${ACOLLIDA_DATA.ui.challengeListenTitle[lang] || "Repte auditiu"}</h3>
+        <h3 class="${isArabic ? 'arabic-text' : ''}">🎯 ${ACOLLIDA_DATA.ui.challengeListenTitle[lang] || "Repte auditiu"}</h3>
         <p class="${isArabic ? 'arabic-text' : ''}">
-          ${ACOLLIDA_DATA.ui.challengeListenInstr[lang] || "Clica l'altaveu i selecciona la imatge corresponent:"}
+          ${instrText}
         </p>
       </div>
 
       <div class="challenge-box">
-        <button class="big-speaker-btn" onclick="App.playChallengeAudio('${targetWord.id}')" title="Escolta la paraula en català" aria-label="Escolta la paraula en català">
+        <button class="big-speaker-btn" onclick="App.playChallengeAudio('${targetWord.id}')" title="Escolta en català" aria-label="Escolta en català">
           🔊
         </button>
-        <span style="font-weight: 600; color: var(--text-muted);">(Fes clic per escoltar)</span>
+        <span class="${isArabic ? 'arabic-text' : ''}" style="font-weight: 600; color: var(--text-muted);">
+          ${listenHint}
+        </span>
 
         <div class="challenge-options-grid">
           ${options.map(opt => `
@@ -783,7 +890,7 @@ const App = {
               id="opt-${opt.id}" 
               onclick="App.checkOption('${opt.id}', '${targetWord.id}')">
               <span class="opt-icon">${opt.icon}</span>
-              <span class="opt-text">${opt.ca}</span>
+              <span class="opt-text">${this.escapeHTML(opt.ca)}</span>
             </button>
           `).join("")}
         </div>
@@ -801,7 +908,10 @@ const App = {
 
   playChallengeAudio(wordId) {
     const item = this.getWord(wordId);
-    if (item) {
+    if (!item) return;
+    if (this.state.practiceLevel === 2 && item.frase_model && item.frase_model.ca) {
+      AudioManager.speak(item.frase_model.ca, 'ca');
+    } else {
       AudioManager.speak(item.ca, 'ca');
     }
   },
@@ -851,12 +961,14 @@ const App = {
 
   // --- JOC DE PARELLES (MEMORY GAME) ---
   initMemoryGame() {
+    const isGlobal = this.state.currentCategory === "__global__";
     const catWords = this.getCategoryWords(this.state.currentCategory);
     if (!catWords.length) return;
 
-    // Seleccionem fins a 4 paraules per generar 8 cartes (4 parelles)
+    // En Repte Global barregem fins a 6 parelles (12 cartes); en categoria, fins a 4 parelles
+    const maxPairs = isGlobal ? 6 : 4;
     const shuffled = [...catWords].sort(() => 0.5 - Math.random());
-    const selected = shuffled.slice(0, Math.min(4, shuffled.length));
+    const selected = shuffled.slice(0, Math.min(maxPairs, shuffled.length));
 
     const cards = [];
     selected.forEach(item => {
@@ -1031,10 +1143,17 @@ const App = {
 
   // --- NOU MINIJOC: TROBA L'INTRÚS (ODD ONE OUT) ---
   initIntruderGame() {
-    const catWords = this.getCategoryWords(this.state.currentCategory);
+    const allCats = this.getAllCategories();
+    const isGlobal = this.state.currentCategory === "__global__";
+    const baseCat = isGlobal
+      ? allCats[Math.floor(Math.random() * allCats.length)]
+      : allCats.find(c => c.id === this.state.currentCategory);
+    if (!baseCat) return;
+
+    const catWords = this.getCategoryWords(baseCat.id);
     if (!catWords.length) return;
 
-    // Triem 3 paraules de la categoria activa
+    // Triem 3 paraules de la categoria base
     const shuffledCurrent = [...catWords].sort(() => 0.5 - Math.random());
     const targetCurrentWords = shuffledCurrent.slice(0, Math.min(3, catWords.length)).map(w => ({
       ...w,
@@ -1042,7 +1161,7 @@ const App = {
     }));
 
     // Triem una altra categoria diferent per extreure l'intrús
-    const otherCats = ACOLLIDA_DATA.categories.filter(c => c.id !== this.state.currentCategory);
+    const otherCats = allCats.filter(c => c.id !== baseCat.id);
     const otherCat = otherCats[Math.floor(Math.random() * otherCats.length)];
     const otherWords = this.getCategoryWords(otherCat.id);
     const intruderWordRaw = otherWords[Math.floor(Math.random() * otherWords.length)];
@@ -1061,7 +1180,7 @@ const App = {
 
     this.state.intruderGame = {
       category: this.state.currentCategory,
-      catObj: ACOLLIDA_DATA.categories.find(c => c.id === this.state.currentCategory),
+      catObj: baseCat,
       intruderWord: intruderWord,
       intruderCat: otherCat,
       options: allOptions,
@@ -1079,10 +1198,11 @@ const App = {
 
     const lang = this.state.bridgeLang;
     const isArabic = lang === "ar" || lang === "ur";
+    const level = this.state.practiceLevel || 1;
 
     return `
       <div class="practice-header">
-        <h3>🕵️‍♂️ ${ACOLLIDA_DATA.ui.challengeIntruderTitle[lang] || "Troba l'intrús"}</h3>
+        <h3>🕵️‍♂️ ${ACOLLIDA_DATA.ui.challengeIntruderTitle[lang] || "Troba l'intrús"} ${level === 2 ? '· Lectura' : ''}</h3>
         <p class="${isArabic ? 'arabic-text' : ''}">
           ${ACOLLIDA_DATA.ui.challengeIntruderInstr[lang] || "Tres elements pertanyen a aquest tema. Quin és l'intrús que no hi pertany?"}
         </p>
@@ -1109,9 +1229,11 @@ const App = {
               aria-label="${this.escapeHTML(opt.ca)}">
               <span class="intruder-card-icon">${opt.icon}</span>
               <span class="intruder-card-word">${this.escapeHTML(opt.ca)}</span>
-              <span class="intruder-card-bridge ${isArabic ? 'arabic-text' : ''}">
-                ${this.escapeHTML(opt[lang] || opt.es || '')}
-              </span>
+              ${level === 1 ? `
+                <span class="intruder-card-bridge ${isArabic ? 'arabic-text' : ''}">
+                  ${this.escapeHTML(opt[lang] || opt.es || '')}
+                </span>
+              ` : ''}
               <button 
                 class="intruder-audio-btn" 
                 onclick="event.stopPropagation(); AudioManager.speak('${this.escapeHTML(opt.ca).replace(/'/g, "\\'")}', 'ca')" 
@@ -1221,6 +1343,220 @@ const App = {
     this.renderCategoryContent();
   },
 
+  // --- NOU MINIJOC: ORDENA LA FRASE (SINTAXI BICS) ---
+  initSentenceGame() {
+    const words = this.getCategoryWords(this.state.currentCategory).filter(
+      w => w.frase_model && w.frase_model.ca && w.frase_model.ca.trim().split(/\s+/).length >= 3
+    );
+    if (!words.length) {
+      this.state.sentenceGame = null;
+      return;
+    }
+
+    const item = words[Math.floor(Math.random() * words.length)];
+    const targetTokens = item.frase_model.ca.trim().split(/\s+/);
+    let pool = targetTokens.map((text, idx) => ({ idx, text, used: false }));
+
+    // Assegurem que les fitxes no surtin en l'ordre exacte
+    for (let attempt = 0; attempt < 10; attempt++) {
+      pool = [...pool].sort(() => 0.5 - Math.random());
+      if (pool.some((t, i) => t.text !== targetTokens[i])) break;
+    }
+
+    const prevScore = (this.state.sentenceGame && this.state.sentenceGame.category === this.state.currentCategory)
+      ? this.state.sentenceGame.score
+      : 0;
+
+    this.state.sentenceGame = {
+      category: this.state.currentCategory,
+      word: item,
+      targetTokens,
+      pool,
+      selectedIndices: [],
+      answered: false,
+      feedback: null,
+      score: prevScore
+    };
+  },
+
+  renderSentenceGame(words) {
+    if (!this.state.sentenceGame || this.state.sentenceGame.category !== this.state.currentCategory) {
+      this.initSentenceGame();
+    }
+    const sg = this.state.sentenceGame;
+    if (!sg) {
+      return `
+        <div class="challenge-box">
+          <p style="color: var(--text-muted);">No hi ha frases model disponibles en aquesta categoria.</p>
+        </div>
+      `;
+    }
+
+    const lang = this.state.bridgeLang;
+    const isArabic = lang === "ar" || lang === "ur";
+    const level = this.state.practiceLevel || 1;
+    const bridgePhrase = (sg.word.frase_model && (sg.word.frase_model[lang] || sg.word.frase_model.es)) || "";
+
+    const builtHtml = sg.selectedIndices.length
+      ? sg.selectedIndices.map((poolPos, stepIdx) => {
+          const tok = sg.pool[poolPos];
+          return `
+            <button 
+              class="sentence-chip built" 
+              onclick="App.removeSentenceToken(${stepIdx})"
+              ${sg.answered ? 'disabled' : ''}
+              title="Clica per treure aquesta paraula">
+              ${this.escapeHTML(tok.text)}
+            </button>
+          `;
+        }).join("")
+      : `<span class="sentence-placeholder ${isArabic ? 'arabic-text' : ''}">${ACOLLIDA_DATA.ui.sentencePlaceholder[lang] || "Clica les paraules de sota en ordre per formar la frase..."}</span>`;
+
+    const poolHtml = sg.pool.map((tok, poolPos) => `
+      <button 
+        class="sentence-chip pool ${tok.used ? 'used' : ''}" 
+        onclick="App.pickSentenceToken(${poolPos})"
+        ${tok.used || sg.answered ? 'disabled' : ''}>
+        ${this.escapeHTML(tok.text)}
+      </button>
+    `).join("");
+
+    let feedbackHtml = "";
+    if (sg.feedback === "success") {
+      feedbackHtml = `
+        <div class="feedback-banner success ${isArabic ? 'arabic-text' : ''}">
+          🌟 <strong>${ACOLLIDA_DATA.ui.sentenceSuccessFeedback[lang] || "Molt bé! Has construït la frase correctament:"}</strong> <em dir="ltr">"${this.escapeHTML(sg.word.frase_model.ca)}"</em>
+        </div>
+      `;
+    } else if (sg.feedback === "retry") {
+      feedbackHtml = `
+        <div class="feedback-banner error ${isArabic ? 'arabic-text' : ''}">
+          💪 ${ACOLLIDA_DATA.ui.sentenceRetryFeedback[lang] || "Gairebé! Revisa l'ordre de les paraules o escolta la frase un altre cop."}
+        </div>
+      `;
+    }
+
+    return `
+      <div class="practice-header">
+        <h3 class="${isArabic ? 'arabic-text' : ''}">🧩 ${ACOLLIDA_DATA.ui.challengeSentenceOrderTitle[lang] || "Ordena la frase"}</h3>
+        <p class="${isArabic ? 'arabic-text' : ''}">${ACOLLIDA_DATA.ui.challengeSentenceOrderInstr[lang] || "Escolta la frase model i col·loca les paraules en l'ordre correcte:"}</p>
+      </div>
+
+      <div class="challenge-box sentence-box">
+        <div class="intruder-meta" style="width: 100%;">
+          <div class="intruder-score ${isArabic ? 'arabic-text' : ''}">🏆 ${ACOLLIDA_DATA.ui.sentenceScoreLabel[lang] || "Frases completades:"} ${sg.score}</div>
+          <button class="btn-secondary ${isArabic ? 'arabic-text' : ''}" onclick="App.nextSentenceRound()" style="padding: 0.35rem 0.8rem; font-size: 0.85rem;">
+            🔄 ${ACOLLIDA_DATA.ui.sentenceAnotherBtn[lang] || "Altra frase"}
+          </button>
+        </div>
+
+        <div class="sentence-prompt-row">
+          <span class="sentence-word-icon">${sg.word.icon}</span>
+          <button class="big-speaker-btn" onclick="AudioManager.speak('${this.escapeHTML(sg.word.frase_model.ca).replace(/'/g, "\\'")}', 'ca')" title="Escolta la frase en català" aria-label="Escolta la frase en català">
+            🔊
+          </button>
+        </div>
+
+        ${level === 1 && bridgePhrase ? `
+          <p class="sentence-bridge-hint ${isArabic ? 'arabic-text' : ''}">
+            ${this.escapeHTML(bridgePhrase)}
+          </p>
+        ` : ''}
+
+        <div class="sentence-tray" dir="ltr" aria-label="Frase construïda">
+          ${builtHtml}
+        </div>
+
+        <div class="sentence-pool" dir="ltr" aria-label="Paraules disponibles">
+          ${poolHtml}
+        </div>
+
+        ${!sg.answered && sg.selectedIndices.length > 0 ? `
+          <div style="margin-top: 0.75rem;">
+            <button class="btn-secondary ${isArabic ? 'arabic-text' : ''}" onclick="App.clearSentenceTokens()" style="padding: 0.4rem 0.9rem; font-size: 0.85rem;">
+              🧹 ${ACOLLIDA_DATA.ui.sentenceClearBtn[lang] || "Neteja"}
+            </button>
+          </div>
+        ` : ''}
+
+        ${feedbackHtml}
+
+        ${sg.answered ? `
+          <div style="margin-top: 1rem;">
+            <button class="btn-primary ${isArabic ? 'arabic-text' : ''}" onclick="App.nextSentenceRound()">
+              ${ACOLLIDA_DATA.ui.sentenceNextBtn[lang] || "Següent frase ➡️"}
+            </button>
+          </div>
+        ` : ''}
+      </div>
+    `;
+  },
+
+  pickSentenceToken(poolPos) {
+    const sg = this.state.sentenceGame;
+    if (!sg || sg.answered) return;
+    const tok = sg.pool[poolPos];
+    if (!tok || tok.used) return;
+
+    tok.used = true;
+    sg.selectedIndices.push(poolPos);
+    sg.feedback = null;
+
+    if (sg.selectedIndices.length === sg.targetTokens.length) {
+      const built = sg.selectedIndices.map(idx => sg.pool[idx].text).join(" ");
+      const target = sg.targetTokens.join(" ");
+      const isCorrect = built === target;
+
+      this.state.quizAnswers.push({
+        wordId: sg.word.id,
+        selectedId: isCorrect ? sg.word.id : "sentence_error",
+        isCorrect: isCorrect,
+        timestamp: new Date().toISOString()
+      });
+      this.saveToStorage();
+
+      if (isCorrect) {
+        sg.answered = true;
+        sg.feedback = "success";
+        sg.score += 1;
+        this.state.discoveredWords.add(sg.word.id);
+        this.saveToStorage();
+        AudioManager.playSuccessSound();
+        this.launchConfetti();
+      } else {
+        sg.feedback = "retry";
+        AudioManager.playRetrySound();
+      }
+    }
+
+    this.renderCategoryContent();
+  },
+
+  removeSentenceToken(stepIdx) {
+    const sg = this.state.sentenceGame;
+    if (!sg || sg.answered) return;
+    const poolPos = sg.selectedIndices[stepIdx];
+    if (poolPos === undefined) return;
+    sg.pool[poolPos].used = false;
+    sg.selectedIndices.splice(stepIdx, 1);
+    sg.feedback = null;
+    this.renderCategoryContent();
+  },
+
+  clearSentenceTokens() {
+    const sg = this.state.sentenceGame;
+    if (!sg || sg.answered) return;
+    sg.pool.forEach(t => { t.used = false; });
+    sg.selectedIndices = [];
+    sg.feedback = null;
+    this.renderCategoryContent();
+  },
+
+  nextSentenceRound() {
+    this.initSentenceGame();
+    this.renderCategoryContent();
+  },
+
   // --- EFECTE CELEBRATIU VISUAL AMB CANVAS (CONFETI DUA) ---
   launchConfetti() {
     let canvas = document.getElementById("confetti-canvas");
@@ -1297,7 +1633,7 @@ const App = {
 
   // --- GENERADOR DE FLASHCARDS D'AULA IMPRIMIBLES (RETOLACIÓ FÍSICA) ---
   showFlashcardsModal() {
-    const cat = ACOLLIDA_DATA.categories.find(c => c.id === this.state.currentCategory);
+    const cat = this.getAllCategories().find(c => c.id === this.state.currentCategory);
     if (!cat) return;
 
     const words = this.getCategoryWords(cat.id);
@@ -1358,7 +1694,9 @@ const App = {
   // --- GENERADOR DE FITXES D'ACTIVITATS D'AULA IMPRIMIBLES (WORKSHEETS) ---
   showWorksheetModal(catId) {
     if (!catId) {
-      catId = this.state.currentCategory || (ACOLLIDA_DATA.categories[0] ? ACOLLIDA_DATA.categories[0].id : "urgencies");
+      catId = (this.state.currentCategory && this.state.currentCategory !== "__global__")
+        ? this.state.currentCategory
+        : (this.getAllCategories()[0] ? this.getAllCategories()[0].id : "urgencies");
     }
     this.state.worksheetState.categoryId = catId;
     this.renderWorksheetModal();
@@ -1440,7 +1778,8 @@ const App = {
 
   renderWorksheetModal() {
     const ws = this.state.worksheetState;
-    const cat = ACOLLIDA_DATA.categories.find(c => c.id === ws.categoryId) || ACOLLIDA_DATA.categories[0];
+    const allCats = this.getAllCategories();
+    const cat = allCats.find(c => c.id === ws.categoryId) || allCats[0];
     if (!cat) return;
 
     const words = this.getCategoryWords(cat.id);
@@ -1448,7 +1787,7 @@ const App = {
     const isArabic = lang === 'ar' || lang === 'ur';
 
     // Generació d'opcions de categories per al selector
-    const catOptionsHtml = ACOLLIDA_DATA.categories.map(c => `
+    const catOptionsHtml = allCats.map(c => `
       <option value="${c.id}" ${c.id === cat.id ? 'selected' : ''}>${c.icon} ${this.escapeHTML(c.titol.ca)}</option>
     `).join("");
 
@@ -1667,7 +2006,7 @@ const App = {
             </div>
           </div>
 
-          <div style="flex: 1 1 auto; min-height: 0; overflow-y: auto; display: flex; justify-content: center; background: var(--card-subtle-bg); padding: 1rem; border-radius: var(--radius-md);">
+          <div class="worksheet-scroll-area">
           <!-- FULL DE TREBALL SIMULAT A4 (IMPRIMIBLE) -->
           <div class="worksheet-paper">
             
@@ -2185,7 +2524,7 @@ const App = {
     const familyMsgBridge = familyMessages[lang] || familyMessages.es;
 
     // Repartiment per categories
-    const categoryStats = ACOLLIDA_DATA.categories.map(cat => {
+    const categoryStats = this.getAllCategories().map(cat => {
       const catWords = allVocab.filter(w => w.categoria === cat.id);
       const learned = catWords.filter(w => (student.discoveredWords || []).includes(w.id)).length;
       return { cat, learned, total: catWords.length };
@@ -2698,13 +3037,14 @@ const App = {
     const lang = this.state.bridgeLang;
     const customList = this.state.customVocabulary || [];
 
-    const categoryOptions = ACOLLIDA_DATA.categories.map(c => `
+    const allCats = this.getAllCategories();
+    const categoryOptions = allCats.map(c => `
       <option value="${c.id}">${c.icon} ${c.titol.ca}</option>
     `).join("");
 
     const itemsHtml = customList.length ? customList.map(item => {
       const bridgeWord = item[lang] || item.es || "";
-      const cat = ACOLLIDA_DATA.categories.find(c => c.id === item.categoria);
+      const cat = allCats.find(c => c.id === item.categoria);
       const catName = cat ? `${cat.icon} ${cat.titol.ca}` : item.categoria;
 
       return `
@@ -3101,6 +3441,142 @@ const App = {
     };
     reader.readAsText(file);
     e.target.value = "";
+  },
+
+  // --- HISTORIAL DE VERSIONS I ACTUALITZACIONS PWA ---
+  showChangelogModal() {
+    const currentVer = typeof APP_VERSION !== "undefined" ? APP_VERSION : "2.8";
+    const history = typeof APP_CHANGELOG !== "undefined" && Array.isArray(APP_CHANGELOG) ? APP_CHANGELOG : [];
+
+    const historyHtml = history.map((entry, idx) => `
+      <div class="changelog-entry ${idx === 0 ? 'latest' : ''}">
+        <div class="changelog-entry-header">
+          <span class="changelog-ver-pill">v${this.escapeHTML(entry.version)}</span>
+          <strong class="changelog-entry-title">${this.escapeHTML(entry.title)}</strong>
+          <span class="changelog-date">${this.escapeHTML(entry.date)}</span>
+        </div>
+        <ul class="changelog-highlights">
+          ${(entry.highlights || []).map(h => `<li>${this.escapeHTML(h)}</li>`).join("")}
+        </ul>
+      </div>
+    `).join("");
+
+    const modalHtml = `
+      <div class="modal-overlay" id="changelog-modal" role="dialog" aria-modal="true" aria-labelledby="modal-changelog-title">
+        <div class="modal-content modal-dialog-flex" style="max-width: 760px;">
+          <div class="modal-header-pinned">
+            <div>
+              <h3 id="modal-changelog-title">📜 Historial de Versions i Actualitzacions</h3>
+              <p style="color: var(--text-muted); font-size: 0.88rem; margin: 0;">
+                Versió instal·lada: <strong>v${this.escapeHTML(currentVer)}</strong>
+              </p>
+            </div>
+            <button class="btn-secondary" onclick="App.closeModal()" aria-label="Tancar finestra">✖️</button>
+          </div>
+
+          <div class="guide-content-area" style="padding: 1rem 0.25rem;">
+            <div class="update-check-box" id="update-check-box">
+              <div class="update-check-info">
+                <strong>🔄 Estat de l'aplicació (PWA)</strong>
+                <p id="update-status-text" style="margin: 0.25rem 0 0 0; font-size: 0.88rem; color: var(--text-muted);">
+                  Comprova si hi ha una versió més recent publicada a GitHub Pages.
+                </p>
+              </div>
+              <div class="update-check-actions" id="update-check-actions">
+                <button class="btn-primary" id="btn-check-updates" onclick="App.checkAppUpdates()">
+                  🔄 Comprovar actualitzacions
+                </button>
+              </div>
+            </div>
+
+            <div class="changelog-list">
+              ${historyHtml || '<p style="color: var(--text-muted);">No hi ha registres disponibles.</p>'}
+            </div>
+          </div>
+
+          <div class="modal-actions modal-footer-pinned">
+            <button class="btn-secondary" onclick="App.closeModal()">Tancar ✖️</button>
+          </div>
+        </div>
+      </div>
+    `;
+
+    document.getElementById("modal-container").innerHTML = modalHtml;
+  },
+
+  async checkAppUpdates() {
+    const statusText = document.getElementById("update-status-text");
+    const actionsBox = document.getElementById("update-check-actions");
+    const currentVer = typeof APP_VERSION !== "undefined" ? APP_VERSION : "2.8";
+
+    if (!statusText || !actionsBox) return;
+
+    if (window.location.protocol === "file:") {
+      statusText.innerHTML = `ℹ️ Estàs executant l'app en local (<code>file://</code>). Versió actual: <strong>v${this.escapeHTML(currentVer)}</strong>.`;
+      return;
+    }
+
+    statusText.textContent = "⏳ Comprovant connexió i última versió publicada...";
+
+    try {
+      let swUpdatePending = false;
+      if ("serviceWorker" in navigator) {
+        const reg = await navigator.serviceWorker.getRegistration();
+        if (reg) {
+          await reg.update();
+          if (reg.waiting || reg.installing) {
+            swUpdatePending = true;
+          }
+        }
+      }
+
+      const resp = await fetch(`./version.json?t=${Date.now()}`, { cache: "no-store" });
+      if (!resp.ok) throw new Error("HTTP " + resp.status);
+      const remote = await resp.json();
+      const remoteVer = remote && remote.version ? String(remote.version) : currentVer;
+
+      if (remoteVer !== currentVer || swUpdatePending) {
+        statusText.innerHTML = `🚀 <strong>Nova versió disponible: v${this.escapeHTML(remoteVer)}</strong> (actual: v${this.escapeHTML(currentVer)}).`;
+        actionsBox.innerHTML = `
+          <button class="btn-primary" onclick="App.applyAppUpdate()">
+            ⬇️ Actualitzar ara
+          </button>
+        `;
+      } else {
+        statusText.innerHTML = `✅ <strong>Tens l'última versió instal·lada (v${this.escapeHTML(currentVer)})</strong>.`;
+        actionsBox.innerHTML = `
+          <button class="btn-secondary" onclick="App.checkAppUpdates()">
+            🔄 Tornar a comprovar
+          </button>
+        `;
+      }
+    } catch (err) {
+      statusText.innerHTML = `📡 No s'ha pogut comprovar en línia (sense connexió o entorn local). L'app continua funcionant 100% offline.`;
+    }
+  },
+
+  async applyAppUpdate() {
+    const statusText = document.getElementById("update-status-text");
+    if (statusText) {
+      statusText.textContent = "⏳ Descarregant la nova versió i netejant la memòria cau...";
+    }
+
+    try {
+      if ("serviceWorker" in navigator) {
+        const reg = await navigator.serviceWorker.getRegistration();
+        if (reg && reg.waiting) {
+          reg.waiting.postMessage({ type: "SKIP_WAITING" });
+        }
+      }
+      if ("caches" in window) {
+        const keys = await caches.keys();
+        await Promise.all(keys.map(k => caches.delete(k)));
+      }
+    } catch (e) {
+      console.warn("Avís en actualitzar cau:", e);
+    }
+
+    window.location.reload();
   }
 };
 

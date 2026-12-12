@@ -3,7 +3,7 @@
  * Permet el funcionament 100% autònom fora de línia (Offline) a les escoles
  */
 
-const CACHE_NAME = 'acollida-cache-v2.7';
+const CACHE_NAME = 'acollida-cache-v2.8';
 
 // Recursos de l'App Shell imprescindibles per funcionar sense connexió
 const APP_SHELL = [
@@ -11,6 +11,8 @@ const APP_SHELL = [
   'index.html',
   'css/style.css',
   'js/data.js',
+  'js/data-packs.js',
+  'js/changelog.js',
   'js/audio.js',
   'js/app.js',
   'favicon.svg',
@@ -49,6 +51,12 @@ self.addEventListener('fetch', (event) => {
   // Només gestionem peticions GET del mateix origen o fonts externes
   if (request.method !== 'GET') return;
 
+  // 0. Fitxer version.json: Network-Only (mai des de cau) per comprovar actualitzacions reals
+  if (url.pathname.endsWith('/version.json') || url.pathname === 'version.json') {
+    event.respondWith(fetch(request, { cache: 'no-store' }));
+    return;
+  }
+
   // 1. Fitxers d'àudio: Estratègia Cache-First (si ja s'ha descarregat, reprodueix immediatament)
   if (url.pathname.includes('/audio/') || url.pathname.endsWith('.mp3')) {
     event.respondWith(
@@ -86,4 +94,10 @@ self.addEventListener('fetch', (event) => {
       return cachedResponse || fetchPromise;
     })
   );
+});
+
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
 });
