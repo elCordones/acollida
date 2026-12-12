@@ -2,9 +2,19 @@
  * Historial de versions i registre de millores - Aula d'Acollida Digital
  */
 
-const APP_VERSION = "2.8";
+const APP_VERSION = "2.9";
 
 const APP_CHANGELOG = [
+  {
+    version: "2.9",
+    date: "2026-12-12",
+    title: "Nova Guia Docent i Gestió de l'App: Instal·lació PWA i centre de versions",
+    highlights: [
+      "Reorganització del modal de Guia Docent amb barra lateral en dos blocs lògics (Pedagogia i Aula / Aplicació i Suport).",
+      "Nou apartat «Instal·lació i accés» amb comparativa de formes d'ús, botó intel·ligent d'instal·lació PWA (beforeinstallprompt) i guia pas a pas per a PC/Chromebook, iPad/iPhone i Android.",
+      "Integració de «Versions i novetats» i comprovació d'actualitzacions dins la Guia Docent, deixant el peu de pàgina net de distraccions per a l'alumnat."
+    ]
+  },
   {
     version: "2.8",
     date: "2026-12-12",

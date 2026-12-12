@@ -1820,6 +1820,32 @@ a:focus-visible,
     gap: 0.45rem;
   }
 
+  .guide-layout {
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .guide-sidebar {
+    width: 100%;
+    border-right: none;
+    border-bottom: 1px solid var(--border-color);
+    padding-right: 0;
+    padding-bottom: 0.75rem;
+    max-height: 215px;
+    gap: 0.65rem;
+  }
+
+  .guide-nav-group-list {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.4rem;
+  }
+
+  .guide-sidebar .guide-tab-btn {
+    justify-content: center;
+    text-align: center;
+  }
+
   .guide-tab-btn {
     white-space: normal;
     text-align: center;
@@ -1927,7 +1953,8 @@ a:focus-visible,
 }
 
 @media (max-width: 520px) {
-  .guide-tabs {
+  .guide-tabs,
+  .guide-nav-group-list {
     grid-template-columns: 1fr;
   }
 
@@ -2475,6 +2502,7 @@ a:focus-visible,
   .students-toolbar,
   .teacher-toolbar,
   .guide-tabs,
+  .guide-sidebar,
   .app-header,
   .app-footer,
   .close-btn {
@@ -3047,6 +3075,164 @@ a:focus-visible,
   padding: 0.5rem 0.5rem 0.5rem 0.1rem;
   line-height: 1.6;
   scrollbar-width: thin;
+}
+
+/* Navegació lateral organitzada de la Guia Docent i Gestió de l'App */
+.guide-layout {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+  gap: 1.15rem;
+  overflow: hidden;
+}
+
+.guide-sidebar {
+  width: 240px;
+  flex-shrink: 0;
+  overflow-y: auto;
+  border-right: 1px solid var(--border-color);
+  padding-right: 0.9rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.05rem;
+  scrollbar-width: thin;
+}
+
+.guide-nav-group-title {
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  margin-bottom: 0.45rem;
+  padding-left: 0.25rem;
+}
+
+.guide-nav-group-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.guide-sidebar .guide-tab-btn {
+  width: 100%;
+  justify-content: space-between;
+  text-align: left;
+  white-space: normal;
+  line-height: 1.25;
+}
+
+.guide-ver-mini {
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 0.1rem 0.45rem;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.2);
+  color: inherit;
+  flex-shrink: 0;
+}
+
+/* Apartat d'instal·lació PWA dins la Guia Docent */
+.install-action-box {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+  padding: 0.95rem 1.05rem;
+  border-radius: var(--radius-md);
+  background: var(--card-subtle-bg);
+  border: 1.5px solid var(--border-color);
+  margin-bottom: 0.75rem;
+}
+
+.install-action-box.ready {
+  border-color: var(--primary-color);
+}
+
+.install-action-box.installed {
+  border-color: #16a34a;
+  background: rgba(22, 163, 74, 0.08);
+}
+
+.access-modes-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+  gap: 0.75rem;
+}
+
+.access-mode-card {
+  padding: 0.85rem 0.95rem;
+  border-radius: var(--radius-md);
+  background: var(--card-subtle-bg);
+  border: 1px solid var(--border-color);
+}
+
+.access-mode-card h5 {
+  margin: 0 0 0.35rem 0;
+  font-size: 0.94rem;
+  color: var(--text-heading);
+}
+
+.access-mode-card p {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.45;
+  color: var(--text-main);
+}
+
+.install-steps-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(205px, 1fr));
+  gap: 0.75rem;
+}
+
+.install-step-card {
+  padding: 0.9rem 1rem;
+  border-radius: var(--radius-md);
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+}
+
+.install-step-card.is-current-device {
+  border: 2px solid var(--primary-color);
+  box-shadow: 0 2px 10px rgba(37, 99, 235, 0.12);
+}
+
+.install-step-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  margin-bottom: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.install-step-header h5 {
+  margin: 0;
+  font-size: 0.93rem;
+  color: var(--text-heading);
+}
+
+.device-badge {
+  font-size: 0.7rem;
+  font-weight: 800;
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  background: var(--primary-color);
+  color: #ffffff;
+}
+
+.install-step-card ol {
+  margin: 0;
+  padding-left: 1.15rem;
+  font-size: 0.84rem;
+  line-height: 1.5;
+  color: var(--text-main);
+}
+
+.install-step-card li + li {
+  margin-top: 0.3rem;
 }
 
 .guide-section h3 {

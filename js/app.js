@@ -95,11 +95,62 @@ const App = {
     return this.getAllVocabulary().find(v => v.id === wordId);
   },
 
+  deferredInstallPrompt: null,
+  isStandalone: false,
+
   init() {
+    this.initPwaInstall();
     this.loadCustomVocabulary();
     this.restoreFromStorage();
     this.renderInitialScreen();
     this.attachGlobalEvents();
+  },
+
+  // --- GESTIÓ D'INSTAL·LACIÓ PWA ---
+  initPwaInstall() {
+    this.isStandalone = (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches)
+      || window.navigator.standalone === true;
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      this.deferredInstallPrompt = e;
+      this.refreshInstallTab();
+    });
+
+    window.addEventListener("appinstalled", () => {
+      this.deferredInstallPrompt = null;
+      this.isStandalone = true;
+      this.refreshInstallTab();
+    });
+  },
+
+  detectInstallPlatform() {
+    const ua = navigator.userAgent || "";
+    const isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    if (isIOS) return "ios";
+    if (/android/i.test(ua)) return "android";
+    return "desktop";
+  },
+
+  async triggerPwaInstall() {
+    if (!this.deferredInstallPrompt) return;
+    try {
+      this.deferredInstallPrompt.prompt();
+      const choiceResult = await this.deferredInstallPrompt.userChoice;
+      if (choiceResult && choiceResult.outcome === "accepted") {
+        this.deferredInstallPrompt = null;
+      }
+      this.refreshInstallTab();
+    } catch (err) {
+      console.warn("No s'ha pogut llançar la instal·lació PWA:", err);
+    }
+  },
+
+  refreshInstallTab() {
+    const modal = document.getElementById("guide-modal");
+    if (modal && this.state.guideTab === "install") {
+      this.showGuideModal("install");
+    }
   },
 
   // --- PERSISTÈNCIA A LOCALSTORAGE ---
@@ -2765,6 +2816,18 @@ const App = {
                 Avaluació formadora i comunicació amb les famílies. Genera informes imprimibles amb missatges encoratjadors en la llengua d'origen de la llar i espai per a la CAD.
               </p>
             </div>
+            <div class="guide-feature-card">
+              <h4>🎙️ Laboratori de Veu (Escolta't)</h4>
+              <p>
+                Autoavaluació fonètica DUA: l'alumne s'enregistra en memòria volàtil (sense enviar dades) per comparar la seva pronunciació amb el model natiu.
+              </p>
+            </div>
+            <div class="guide-feature-card">
+              <h4>🌟 Nivell 2, Ordena la frase i Repte Global</h4>
+              <p>
+                Progressió des de la paraula aïllada fins a la comprensió i construcció sintàctica de frases model, amb repàs combinat de tots els temes.
+              </p>
+            </div>
           </div>
         </div>
       `,
@@ -2837,48 +2900,234 @@ const App = {
             <li><strong>Celebració de la diversitat lingüística:</strong> Convidar tota la classe a aprendre algunes paraules en la llengua d'origen de l'alumne nouvingut (salutacions, números) transforma la seva condició de "diferent" en una riquesa col·lectiva per al grup.</li>
           </ul>
         </div>
-      `
+      `,
+
+      install: (() => {
+        const platform = this.detectInstallPlatform();
+        const isStandalone = this.isStandalone || (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true;
+
+        let actionBoxHtml = "";
+        if (isStandalone) {
+          actionBoxHtml = `
+            <div class="install-action-box installed" id="install-action-box">
+              <div>
+                <strong>✅ App instal·lada en aquest dispositiu</strong>
+                <p style="margin: 0.25rem 0 0 0; font-size: 0.88rem; color: var(--text-muted);">
+                  Ja estàs utilitzant Aula d'Acollida Digital en mode finestra dedicada (sense barres del navegador ni distraccions).
+                </p>
+              </div>
+            </div>
+          `;
+        } else if (this.deferredInstallPrompt) {
+          actionBoxHtml = `
+            <div class="install-action-box ready" id="install-action-box">
+              <div>
+                <strong>📲 Instal·lació ràpida disponible</strong>
+                <p style="margin: 0.25rem 0 0 0; font-size: 0.88rem; color: var(--text-muted);">
+                  Pots instal·lar l'app directament amb un sol clic per tenir icona pròpia i accés fora de línia.
+                </p>
+              </div>
+              <button class="btn-primary" onclick="App.triggerPwaInstall()">
+                ⬇️ Instal·lar ara en aquest dispositiu
+              </button>
+            </div>
+          `;
+        } else if (platform === "ios") {
+          actionBoxHtml = `
+            <div class="install-action-box" id="install-action-box">
+              <div>
+                <strong>📱 Instal·lació a iPad / iPhone (Safari)</strong>
+                <p style="margin: 0.25rem 0 0 0; font-size: 0.88rem; color: var(--text-muted);">
+                  Apple requereix afegir-la manualment: prem el botó <strong>Compartir</strong> (quadrat amb fletxa ⬆️) a Safari i tria <strong>«Afegir a la pantalla d'inici»</strong>.
+                </p>
+              </div>
+            </div>
+          `;
+        } else {
+          actionBoxHtml = `
+            <div class="install-action-box" id="install-action-box">
+              <div>
+                <strong>💻 Com instal·lar-la des del navegador</strong>
+                <p style="margin: 0.25rem 0 0 0; font-size: 0.88rem; color: var(--text-muted);">
+                  A Chrome o Edge, busca la icona d'instal·lació (monitor/fletxa) a la dreta de la barra d'adreces URL, o segueix la guia del teu dispositiu aquí sota.
+                </p>
+              </div>
+            </div>
+          `;
+        }
+
+        return `
+          <div class="guide-section">
+            <h3>📲 Accés i Instal·lació de l'Aplicació</h3>
+            <p>
+              <em>Aula d'Acollida Digital</em> és una aplicació web progressiva (PWA): es pot fer servir directament al navegador o instal·lar-se en segons sense botigues d'apps ni permisos d'administrador TIC.
+            </p>
+
+            ${actionBoxHtml}
+
+            <h4 style="margin: 1.1rem 0 0.55rem 0; color: var(--text-heading);">🔀 Formes d'accedir-hi i avantatges</h4>
+            <div class="access-modes-grid">
+              <div class="access-mode-card">
+                <h5>🌐 Navegador web</h5>
+                <p>Ideal per a consultes puntuals o ordinadors d'ús esporàdic: zero configuració, obrir l'enllaç i treballar a l'instant.</p>
+              </div>
+              <div class="access-mode-card">
+                <h5>💻 App d'escriptori (PC / Chromebook)</h5>
+                <p>S'obre en una <strong>finestra dedicada</strong> sense pestanyes ni barra d'URL (màxima concentració) i crea una icona directa a l'escriptori.</p>
+              </div>
+              <div class="access-mode-card">
+                <h5>📱 App en tauleta (iPad / Android)</h5>
+                <p>Pantalla completa tàctil, accés en <strong>1 toc</strong> perquè l'alumne reconegui la icona i funcionament <strong>100 % offline</strong> a l'aula.</p>
+              </div>
+            </div>
+
+            <h4 style="margin: 1.25rem 0 0.55rem 0; color: var(--text-heading);">🧭 Guia pas a pas per dispositiu</h4>
+            <div class="install-steps-grid">
+              <div class="install-step-card ${platform === 'desktop' ? 'is-current-device' : ''}">
+                <div class="install-step-header">
+                  <h5>💻 Ordinador / Chromebook</h5>
+                  ${platform === 'desktop' ? '<span class="device-badge">El teu dispositiu</span>' : ''}
+                </div>
+                <ol>
+                  <li>Obre l'app amb <strong>Google Chrome</strong> o <strong>Microsoft Edge</strong>.</li>
+                  <li>Clica la icona d'instal·lació a la <strong>barra d'adreces (URL)</strong>, dalt a la dreta, o el botó superior si apareix actiu.</li>
+                  <li>Confirma prement <strong>Instal·lar</strong>: s'obrirà en finestra pròpia.</li>
+                </ol>
+              </div>
+
+              <div class="install-step-card ${platform === 'ios' ? 'is-current-device' : ''}">
+                <div class="install-step-header">
+                  <h5>📱 iPad / iPhone (Safari)</h5>
+                  ${platform === 'ios' ? '<span class="device-badge">El teu dispositiu</span>' : ''}
+                </div>
+                <ol>
+                  <li>Obre l'enllaç amb <strong>Safari</strong> (important: no des de Chrome a iOS).</li>
+                  <li>Prem la icona de <strong>Compartir</strong> (quadrat amb fletxa cap amunt ⬆️).</li>
+                  <li>Baixa i toca <strong>«Afegir a la pantalla d'inici»</strong> → <strong>Afegeix</strong>.</li>
+                </ol>
+              </div>
+
+              <div class="install-step-card ${platform === 'android' ? 'is-current-device' : ''}">
+                <div class="install-step-header">
+                  <h5>🤖 Tauleta / Mòbil Android</h5>
+                  ${platform === 'android' ? '<span class="device-badge">El teu dispositiu</span>' : ''}
+                </div>
+                <ol>
+                  <li>Obre l'app amb <strong>Google Chrome</strong>.</li>
+                  <li>Toca el menú dels tres punts (<strong>⋮</strong>) dalt a la dreta.</li>
+                  <li>Selecciona <strong>«Instal·la l'aplicació»</strong> o <strong>«Afegeix a la pantalla d'inici»</strong>.</li>
+                </ol>
+              </div>
+            </div>
+          </div>
+        `;
+      })(),
+
+      versions: (() => {
+        const currentVer = typeof APP_VERSION !== "undefined" ? APP_VERSION : "2.9";
+        const history = typeof APP_CHANGELOG !== "undefined" && Array.isArray(APP_CHANGELOG) ? APP_CHANGELOG : [];
+        const historyHtml = history.map((entry, idx) => `
+          <div class="changelog-entry ${idx === 0 ? 'latest' : ''}">
+            <div class="changelog-entry-header">
+              <span class="changelog-ver-pill">v${this.escapeHTML(entry.version)}</span>
+              <strong class="changelog-entry-title">${this.escapeHTML(entry.title)}</strong>
+              <span class="changelog-date">${this.escapeHTML(entry.date)}</span>
+            </div>
+            <ul class="changelog-highlights">
+              ${(entry.highlights || []).map(h => `<li>${this.escapeHTML(h)}</li>`).join("")}
+            </ul>
+          </div>
+        `).join("");
+
+        return `
+          <div class="guide-section">
+            <h3>🔄 Versions i Actualitzacions de l'App</h3>
+            <p>
+              Versió instal·lada actualment: <strong>v${this.escapeHTML(currentVer)}</strong>. Pots comprovar si hi ha millores noves publicades i forçar la renovació de la memòria cau PWA.
+            </p>
+
+            <div class="update-check-box" id="update-check-box">
+              <div class="update-check-info">
+                <strong>🔄 Estat de l'aplicació (PWA)</strong>
+                <p id="update-status-text" style="margin: 0.25rem 0 0 0; font-size: 0.88rem; color: var(--text-muted);">
+                  Comprova si hi ha una versió més recent publicada a GitHub Pages.
+                </p>
+              </div>
+              <div class="update-check-actions" id="update-check-actions">
+                <button class="btn-primary" id="btn-check-updates" onclick="App.checkAppUpdates()">
+                  🔄 Comprovar actualitzacions
+                </button>
+              </div>
+            </div>
+
+            <div class="changelog-list">
+              ${historyHtml || '<p style="color: var(--text-muted);">No hi ha registres disponibles.</p>'}
+            </div>
+          </div>
+        `;
+      })()
     };
 
+    const currentVer = typeof APP_VERSION !== "undefined" ? APP_VERSION : "2.9";
     const activeContent = sections[tabId] || sections.pedagogia;
 
     const modalHtml = `
       <div class="modal-overlay" id="guide-modal" role="dialog" aria-modal="true" aria-labelledby="modal-guide-title">
-        <div class="modal-content modal-dialog-flex" style="max-width: 900px;">
+        <div class="modal-content modal-dialog-flex" style="max-width: 960px;">
           <div class="modal-header-pinned">
             <div>
               <h3 id="modal-guide-title">
-                📖 Guia Docent i Orientacions Pedagògiques
+                📖 Guia Docent i Gestió de l'App
               </h3>
               <p style="color: var(--text-muted); font-size: 0.88rem; margin: 0;">
-                Marc metodològic, DUA, protocols d'acollida i estratègies d'intervenció per a l'Aula d'Acollida Digital.
+                Orientacions pedagògiques SLS/DUA, instal·lació en dispositius i historial de versions.
               </p>
             </div>
             <button class="btn-secondary" onclick="App.closeModal()" aria-label="Tancar finestra">✖️</button>
           </div>
 
-          <div class="guide-tabs">
-            <button class="guide-tab-btn ${tabId === 'pedagogia' ? 'active' : ''}" onclick="App.showGuideModal('pedagogia')">
-              🏛️ Marc Normatiu i SLS
-            </button>
-            <button class="guide-tab-btn ${tabId === 'eines' ? 'active' : ''}" onclick="App.showGuideModal('eines')">
-              🛠️ Metodologia de les Eines
-            </button>
-            <button class="guide-tab-btn ${tabId === 'centre' ? 'active' : ''}" onclick="App.showGuideModal('centre')">
-              🏫 Protocol d'Acollida i CAD
-            </button>
-            <button class="guide-tab-btn ${tabId === 'orientacions' ? 'active' : ''}" onclick="App.showGuideModal('orientacions')">
-              💡 Estratègies d'Aula i DUA
-            </button>
-          </div>
+          <div class="guide-layout">
+            <aside class="guide-sidebar" role="tablist" aria-label="Seccions de la guia docent">
+              <div class="guide-nav-group">
+                <div class="guide-nav-group-title">Pedagogia i Aula</div>
+                <div class="guide-nav-group-list">
+                  <button class="guide-tab-btn ${tabId === 'pedagogia' ? 'active' : ''}" onclick="App.showGuideModal('pedagogia')" role="tab" aria-selected="${tabId === 'pedagogia'}">
+                    🏛️ Marc normatiu (SLS)
+                  </button>
+                  <button class="guide-tab-btn ${tabId === 'eines' ? 'active' : ''}" onclick="App.showGuideModal('eines')" role="tab" aria-selected="${tabId === 'eines'}">
+                    🛠️ Eines de l'app
+                  </button>
+                  <button class="guide-tab-btn ${tabId === 'centre' ? 'active' : ''}" onclick="App.showGuideModal('centre')" role="tab" aria-selected="${tabId === 'centre'}">
+                    🏫 Protocol i CAD
+                  </button>
+                  <button class="guide-tab-btn ${tabId === 'orientacions' ? 'active' : ''}" onclick="App.showGuideModal('orientacions')" role="tab" aria-selected="${tabId === 'orientacions'}">
+                    💡 Estratègies DUA
+                  </button>
+                </div>
+              </div>
 
-          <div class="guide-content-area" id="guide-content-area">
-            ${activeContent}
+              <div class="guide-nav-group">
+                <div class="guide-nav-group-title">Aplicació i Suport</div>
+                <div class="guide-nav-group-list">
+                  <button class="guide-tab-btn ${tabId === 'install' ? 'active' : ''}" onclick="App.showGuideModal('install')" role="tab" aria-selected="${tabId === 'install'}">
+                    📲 Instal·lació i accés
+                  </button>
+                  <button class="guide-tab-btn ${tabId === 'versions' ? 'active' : ''}" onclick="App.showGuideModal('versions')" role="tab" aria-selected="${tabId === 'versions'}">
+                    <span>🔄 Versions i novetats</span>
+                    <span class="guide-ver-mini">v${this.escapeHTML(currentVer)}</span>
+                  </button>
+                </div>
+              </div>
+            </aside>
+
+            <div class="guide-content-area" id="guide-content-area">
+              ${activeContent}
+            </div>
           </div>
 
           <div class="modal-actions modal-footer-pinned">
             <button class="btn-primary" onclick="App.printGuideDossier()" title="Imprimir el dossier pedagògic complet en PDF o paper">
-              🖨️ Imprimeix Dossier Guia (PDF)
+              🖨️ Imprimeix Dossier Pedagògic (PDF)
             </button>
             <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
               <button class="btn-secondary" onclick="App.showStudentsModal()" title="Obrir quadern de seguiment d'alumnes">
@@ -3445,69 +3694,13 @@ const App = {
 
   // --- HISTORIAL DE VERSIONS I ACTUALITZACIONS PWA ---
   showChangelogModal() {
-    const currentVer = typeof APP_VERSION !== "undefined" ? APP_VERSION : "2.8";
-    const history = typeof APP_CHANGELOG !== "undefined" && Array.isArray(APP_CHANGELOG) ? APP_CHANGELOG : [];
-
-    const historyHtml = history.map((entry, idx) => `
-      <div class="changelog-entry ${idx === 0 ? 'latest' : ''}">
-        <div class="changelog-entry-header">
-          <span class="changelog-ver-pill">v${this.escapeHTML(entry.version)}</span>
-          <strong class="changelog-entry-title">${this.escapeHTML(entry.title)}</strong>
-          <span class="changelog-date">${this.escapeHTML(entry.date)}</span>
-        </div>
-        <ul class="changelog-highlights">
-          ${(entry.highlights || []).map(h => `<li>${this.escapeHTML(h)}</li>`).join("")}
-        </ul>
-      </div>
-    `).join("");
-
-    const modalHtml = `
-      <div class="modal-overlay" id="changelog-modal" role="dialog" aria-modal="true" aria-labelledby="modal-changelog-title">
-        <div class="modal-content modal-dialog-flex" style="max-width: 760px;">
-          <div class="modal-header-pinned">
-            <div>
-              <h3 id="modal-changelog-title">📜 Historial de Versions i Actualitzacions</h3>
-              <p style="color: var(--text-muted); font-size: 0.88rem; margin: 0;">
-                Versió instal·lada: <strong>v${this.escapeHTML(currentVer)}</strong>
-              </p>
-            </div>
-            <button class="btn-secondary" onclick="App.closeModal()" aria-label="Tancar finestra">✖️</button>
-          </div>
-
-          <div class="guide-content-area" style="padding: 1rem 0.25rem;">
-            <div class="update-check-box" id="update-check-box">
-              <div class="update-check-info">
-                <strong>🔄 Estat de l'aplicació (PWA)</strong>
-                <p id="update-status-text" style="margin: 0.25rem 0 0 0; font-size: 0.88rem; color: var(--text-muted);">
-                  Comprova si hi ha una versió més recent publicada a GitHub Pages.
-                </p>
-              </div>
-              <div class="update-check-actions" id="update-check-actions">
-                <button class="btn-primary" id="btn-check-updates" onclick="App.checkAppUpdates()">
-                  🔄 Comprovar actualitzacions
-                </button>
-              </div>
-            </div>
-
-            <div class="changelog-list">
-              ${historyHtml || '<p style="color: var(--text-muted);">No hi ha registres disponibles.</p>'}
-            </div>
-          </div>
-
-          <div class="modal-actions modal-footer-pinned">
-            <button class="btn-secondary" onclick="App.closeModal()">Tancar ✖️</button>
-          </div>
-        </div>
-      </div>
-    `;
-
-    document.getElementById("modal-container").innerHTML = modalHtml;
+    this.showGuideModal("versions");
   },
 
   async checkAppUpdates() {
     const statusText = document.getElementById("update-status-text");
     const actionsBox = document.getElementById("update-check-actions");
-    const currentVer = typeof APP_VERSION !== "undefined" ? APP_VERSION : "2.8";
+    const currentVer = typeof APP_VERSION !== "undefined" ? APP_VERSION : "2.9";
 
     if (!statusText || !actionsBox) return;
 

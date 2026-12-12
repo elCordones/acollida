@@ -22,8 +22,12 @@
 ---
 
 ## 2. Estat Actual i Punt de Control (Darrera sessió: 2026-12-12)
-- **Estat general**: Totalment funcional, auditat i optimitzat (Versió 2.8: Nivells progressius als reptes, minijoc «Ordena la frase», Repte Global, sistema modular de paquets de dades i historial de versions amb comprovació d'actualitzacions PWA).
+- **Estat general**: Totalment funcional, auditat i optimitzat (Versió 2.9: nova Guia Docent i Gestió de l'App amb barra lateral en dos grups, apartat «Instal·lació i accés» PWA i centre de versions integrat sense distraccions al peu de pàgina).
 - **Funcionalitats completades**:
+  - [x] **Nova Guia Docent i Gestió de l'App (v2.9)**:
+    - [x] Reorganització del modal `📖` amb barra lateral en dos blocs lògics: **Pedagogia i Aula** (`Marc normatiu (SLS)`, `Eines de l'app`, `Protocol i CAD`, `Estratègies DUA`) i **Aplicació i Suport** (`Instal·lació i accés`, `Versions i novetats`).
+    - [x] Captura nativa de `beforeinstallprompt` i `appinstalled` (`initPwaInstall`, `triggerPwaInstall`), comparativa de formes d'accés i guia visual pas a pas per a Ordinador/Chromebook, iPad/iPhone i Android.
+    - [x] Integració de «Versions i novetats» dins la Guia Docent i peu de pàgina 100 % passiu per evitar distraccions a l'alumnat.
   - [x] **Escalabilitat, Nivells Progressius i Gestor d'Actualitzacions (v2.8)**:
     - [x] Sistema modular de paquets de dades (`js/data-packs.js` amb `registerAcollidaPack`) i `getAllCategories()` / `getAllVocabulary()` a `js/app.js` per afegir futurs blocs temàtics en fitxers separats sense tocar el nucli.
     - [x] Selector de dificultat als reptes: **Nivell 1 (Paraules)** i **Nivell 2 (Frases i Lectura)** (escolta d'oracions model completes i pràctica sense llengua pont).
@@ -138,10 +142,10 @@
   - [x] Disseny responsive revisat i optimitzat per a tauletes d'aula i telèfons intel·ligents (touch targets >= 48px, graelles adaptatives i impressió forçada en blanc/negre).
   - [x] Auditoria i correcció integral de contrastos (WCAG AAA).
 - **Punt exacte on ens hem quedat**:
-  - Aplicació consolidada a la versió 2.8: implementat el sistema modular de paquets (`js/data-packs.js`), Nivell 2 (Frases i Lectura), minijoc «Ordena la frase», Repte Global i modal d'historial amb comprovació/actualització PWA (`version.json` + `js/changelog.js`). Polides també les 18 cadenes de traducció a les 9 llengües (incloent RTL) i el contenidor `.worksheet-scroll-area` perquè el full blanc de la Fitxa de Treball cobreixi totes les activitats sense tallar-se.
+  - **Aplicació consolidada a la versió 2.9:** Reorganitzada la Guia Docent (`📖`) amb navegació lateral en dos blocs (`Pedagogia i Aula` / `Aplicació i Suport`), integrat el nou apartat `📲 Instal·lació i accés` (amb `beforeinstallprompt`, comparativa d'avantatges i guia per dispositiu) i traslladat `🔄 Versions i novetats` dins el mateix modal per deixar el peu de pàgina net de distraccions.
   - **Auditoria d'adaptació territorial i resposta enviada (2026-12-12):** S'ha auditat el codi per separar la capa legislativa/institucional i les formes lingüístiques (Catalunya vs. País Valencià) arran d'una consulta de l'IES de Benicarló. Correu de resposta enviat; **en espera de resposta** per decidir si s'integra un selector de perfil territorial (`cat` / `val`) i adaptació a Secundària (ESO) dins el repositori principal.
 - **Decisions tècniques i incidències conegudes**:
-  - El Service Worker empra la versió `acollida-cache-v2.8` i `index.html` té cache-busting `?v=2.8` per a tots els fitxers de l'App Shell (`version.json` es serveix sempre en Network-Only).
+  - El Service Worker empra la versió `acollida-cache-v2.9` i `index.html` té cache-busting `?v=2.9` per a tots els fitxers de l'App Shell (`version.json` es serveix sempre en Network-Only).
   - El Laboratori de Veu utilitza exclusivament memòria RAM volàtil (`Blob` + `URL.createObjectURL`) amb neteja explícita de pistes (`track.stop()`) i revocació d'objectes URL per màxima privacitat escolar (DUA / RGPD) i zero impacte en bateria o dades.
   - Compatibilitat multiplataforma auditada: suport automàtic de WebM/Opus per a Chrome/Android/Chromebooks i MP4/AAC per a Safari/iOS/iPadOS.
   - El patró de modal amb `align-items: flex-start`, `margin: auto` i fills `flex-shrink: 0` resol el comportament intrínsec de centrat vertical de flexbox que empenyia el contingut a coordenades negatives inaccessibles a la pantalla del navegador.
